@@ -85,6 +85,20 @@ class EncoreIntegrationTest(wireMockRuntimeInfo: WireMockRuntimeInfo) : EncoreIn
     }
 
     @Test
+    fun segmentedJobIsFailedWhenSegmentFails(@TempDir outputDir: File) {
+        val createdJob = createAndAwaitJob(
+            job = job(outputDir).copy(profile = "dpb_size_failed", segmentLength = 3.84, priority = 100),
+            pollInterval = Durations.ONE_SECOND,
+            timeout = Durations.ONE_MINUTE,
+        ) { it.status.isCompleted }
+
+        assertThat(createdJob)
+            .hasStatus(Status.FAILED)
+        assertThat(createdJob.message)
+            .contains("failed")
+    }
+
+    @Test
     fun multipleInputsWithSeekAndDuration(@TempDir outputDir: File) {
         val baseName = "clip"
         val job = job(outputDir).copy(

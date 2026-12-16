@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.trySendBlocking
@@ -140,9 +141,19 @@ class EncoreService(
                 outputFiles to Collections.emptyMap<String, Map<String, PooledMetric>>()
             }
             updateSuccessfulJob(encoreJob, timedOutput)
+        } catch (e: TimeoutCancellationException) {
+            val message = "Segmented encode timed out after ${encoreProperties.segmentedEncodeTimeout}"
+            log.error(e) { "Job execution failed: $message" }
+            encoreJob.updateStatus(Status.FAILED, message)
         } catch (e: CancellationException) {
-            log.error(e) { "Job execution cancelled: ${e.message}" }
-            encoreJob.updateStatus(Status.CANCELLED, e.message)
+            // A failed segment cancels the wait as well; only a cancel request makes the job CANCELLED.
+            if (progressListener?.anyFailed?.get() == true) {
+                log.error(e) { "Job execution failed: some segments failed" }
+                encoreJob.updateStatus(Status.FAILED, "Some segments failed")
+            } else {
+                log.error(e) { "Job execution cancelled: ${e.message}" }
+                encoreJob.updateStatus(Status.CANCELLED, e.message)
+            }
         } catch (e: Exception) {
             log.error(e) { "Job execution failed: ${e.message}" }
             encoreJob.updateStatus(Status.FAILED, e.message)
