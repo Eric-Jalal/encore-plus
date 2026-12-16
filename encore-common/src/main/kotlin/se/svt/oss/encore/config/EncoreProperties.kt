@@ -48,6 +48,10 @@ data class EncoreProperties(
      */
     val security: Security = Security(),
     /**
+     * web ui settings
+     */
+    val ui: Ui = Ui(),
+    /**
      * open api contact information
      */
     val openApi: OpenApi = OpenApi(),
@@ -74,6 +78,13 @@ data class EncoreProperties(
     )
 
     enum class Role { USER, ADMIN }
+
+    data class Ui(
+        /**
+         * serve the web ui at /ui/ from encore-web
+         */
+        val enabled: Boolean = true,
+    )
 
     data class OpenApi(
         val title: String = "Encore OpenAPI",
