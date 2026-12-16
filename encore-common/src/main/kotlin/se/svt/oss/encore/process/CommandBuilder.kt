@@ -29,6 +29,15 @@ import java.io.File
 
 private val defaultAspectRatio = Fraction(16, 9)
 
+/**
+ * Escapes a free-form value (such as a file path) for use as a filter option inside -filter_complex:
+ * first for the filter's option parser, then for the filter graph parser.
+ * See "Notes on filtergraph escaping" in the ffmpeg-filters documentation.
+ */
+internal fun escapeFilterOptionValue(value: String): String = value
+    .replace(Regex("""[\\':]""")) { "\\" + it.value }
+    .replace(Regex("""[\\'\[\],;]""")) { "\\" + it.value }
+
 private val log = KotlinLogging.logger { }
 
 class CommandBuilder(
@@ -98,7 +107,7 @@ class CommandBuilder(
         val logFile = File(outputFolder).resolve("${output.output}.vmaf.json")
         val vmafOptions = buildMap {
             put("log_fmt", "json")
-            put("log_path", logFile.absolutePath)
+            put("log_path", escapeFilterOptionValue(logFile.absolutePath))
             options.model?.let { put("model", it) }
             options.feature?.let { put("feature", it) }
             options.threads?.let { put("n_threads", "$it") }

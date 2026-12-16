@@ -303,4 +303,12 @@ internal class CommandBuilderTest {
         isImage = true,
         decodeOutputStream = decodeOutputStream,
     )
+
+    @Test
+    fun `filter option values are escaped for the option and graph parsers`() {
+        assertThat(escapeFilterOptionValue("/output/path/test_x264.mp4.vmaf.json"))
+            .isEqualTo("/output/path/test_x264.mp4.vmaf.json")
+        assertThat(escapeFilterOptionValue("/out/Eric's, out:dir/a[b];c.json"))
+            .isEqualTo("""/out/Eric\\\'s\, out\\:dir/a\[b\]\;c.json""")
+    }
 }
