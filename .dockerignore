@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Eric Jalal
+#
+# SPDX-License-Identifier: CC0-1.0
+#
+# Keeps build output out of the plus/Dockerfile build context. .git stays in: the version comes from it.
+**/build
+**/.gradle
+.kotlin
+.idea
+site
+plus/media

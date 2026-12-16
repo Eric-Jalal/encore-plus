@@ -23,3 +23,6 @@ schema
 
 site/
 .venv-zensical/
+
+# Encore Plus: files you transcode locally with plus/compose.yml
+plus/media/

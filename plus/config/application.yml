@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Eric Jalal
+#
+# SPDX-License-Identifier: CC0-1.0
+#
+# Settings for plus/compose.yml. encore-web reads this file at start, as Spring Boot reads
+# config/application.yml from its working directory. Everything here is optional; with nothing
+# set, Encore runs with security off, which is fine on your own machine and nowhere else.
+# All settings: docs/configuration.md. Sign-in and roles: docs/web-ui.md.
+
+encore-settings:
+  concurrency: 2
+
+#  security:
+#    enabled: true
+#    users:                   # for API clients (basic auth), and for people unless password sign-in is off
+#      ops:
+#        password: "{bcrypt}$2a$10$..."
+#        role: ADMIN
+#    sso:                     # roles for people who sign in through your identity provider
+#      admin:
+#        - claim: email
+#          values: [alice@example.com]
+#      user:
+#        - provider: google
+#          claim: hd
+#          values: [example.com]
+#
+#  ui:
+#    password-sign-in: true
+
+#spring:
+#  security:
+#    oauth2:
+#      client:
+#        registration:
+#          google:
+#            client-id: your-client-id
+#            client-secret: your-client-secret
+#            scope: openid,email,profile

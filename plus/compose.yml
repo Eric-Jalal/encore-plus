@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Eric Jalal
+#
+# SPDX-License-Identifier: CC0-1.0
+#
+# Encore Plus on your machine: Redis and encore-web built from this repository.
+#   docker compose -f plus/compose.yml up --build
+# Then open http://localhost:8080. Put source files in plus/media; outputs land there too.
+# Settings, such as sign-in, go in plus/config/application.yml.
+
+services:
+  redis:
+    image: redis:8.6-alpine
+
+  encore:
+    build:
+      context: ..
+      dockerfile: plus/Dockerfile
+    image: encore-plus:local
+    ports:
+      - '8080:8080'
+    environment:
+      ENCORE_SETTINGS_REDIS_URI: redis://redis:6379
+      ENCORE_SETTINGS_PROFILE_LOCATION: file:/profiles/profiles.yml
+    volumes:
+      - ./config:/app/config:ro
+      - ./profiles:/profiles:ro
+      - ./media:/media
+    depends_on:
+      - redis

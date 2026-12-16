@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Eric Jalal
+#
+# SPDX-License-Identifier: CC0-1.0
+#
+# A small web ladder to try Encore Plus with: 720p and 360p H.264 with AAC, and a thumbnail.
+
+name: web
+description: 720p and 360p H.264 for the web, with a thumbnail
+encodes:
+  - type: X264Encode
+    suffix: _720p
+    height: 720
+    twoPass: false
+    params:
+      preset: fast
+      b:v: 3000k
+      maxrate: 3600k
+      bufsize: 6000k
+      pix_fmt: yuv420p
+    audioEncode:
+      type: AudioEncode
+      bitrate: 128k
+      channelLayout: stereo
+
+  - type: X264Encode
+    suffix: _360p
+    height: 360
+    twoPass: false
+    params:
+      preset: fast
+      b:v: 800k
+      maxrate: 1000k
+      bufsize: 1600k
+      pix_fmt: yuv420p
+    audioEncode:
+      type: AudioEncode
+      bitrate: 96k
+      channelLayout: stereo
+
+  - type: ThumbnailEncode
