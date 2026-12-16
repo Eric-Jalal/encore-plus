@@ -38,4 +38,10 @@ server:
   forward-headers-strategy: framework
   compression:
     enabled: true
-    mime-types: application/vnd.hal+json, application/json, application/problem+json
+    mime-types: application/vnd.hal+json, application/json, application/problem+json, application/hal+json, text/html, text/css, text/javascript, image/svg+xml
+  servlet:
+    session:
+      cookie:
+        # The web ui's sign-in session; never sent on cross-site requests that change data.
+        same-site: lax
+        http-only: true

@@ -229,6 +229,8 @@ Roles:
 
 Swagger UI (`/swagger-ui/**`) is always accessible without authentication even when security is enabled — authentication is required only when making API calls from the UI.
 
+The [web UI](web-ui.md) (`/ui/`) is served without authentication too, and asks people to sign in before it shows any job. Signed-in browsers keep a session; with several `encore-web` replicas, turn on [session affinity](web-ui.md#several-encore-web-replicas).
+
 Actuator endpoints are always accessible without authentication (see [Health and Actuator endpoints](#health-and-actuator-endpoints)).
 
 ```yaml

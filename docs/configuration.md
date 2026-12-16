@@ -38,6 +38,8 @@ Roles:
 - **USER** — can read jobs (`GET /encoreJobs/**`, `/queue`, `/queueCount`) and access Swagger UI
 - **ADMIN** — can create and cancel jobs (`POST /encoreJobs`, `POST /encoreJobs/*/cancel`), plus everything USER can do
 
+The same users can sign in to the [web UI](web-ui.md#signing-in), which then keeps a session cookie instead of sending basic auth.
+
 ```yaml
 encore-settings:
   security:
@@ -50,6 +52,12 @@ encore-settings:
         password: "${CI_ADMIN_PASSWORD}"
         role: ADMIN
 ```
+
+## Web UI settings (`encore-settings.ui.*`)
+
+| Property  | Type    | Default | Description                                                                       |
+| --------- | ------- | ------- | --------------------------------------------------------------------------------- |
+| `enabled` | boolean | `true`  | Serve the [web UI](web-ui.md) at `/ui/` from `encore-web`, and redirect `/` there |
 
 ## OpenAPI settings (`encore-settings.open-api.*`)
 

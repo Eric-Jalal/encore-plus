@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 Sveriges Television AB
+
+SPDX-License-Identifier: EUPL-1.2
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- The UI has its own dark theme; dark-mode extensions would recolor it a second time. -->
+  <meta name="darkreader-lock">
+  <meta name="referrer" content="same-origin">
+  <title>Encore</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="app">
+    <p class="boot">Loading Encore…</p>
+  </div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <noscript>
+    <p class="boot">The Encore web UI needs JavaScript. The API is described at <a href="../swagger-ui/index.html">Swagger UI</a>.</p>
+  </noscript>
+</body>
+</html>
