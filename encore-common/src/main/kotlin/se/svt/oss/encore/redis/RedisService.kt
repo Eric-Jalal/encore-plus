@@ -35,7 +35,8 @@ import java.util.UUID
 
 private val log = KotlinLogging.logger {}
 
-private val escapeTagCharsRegex = Regex("(?=[]\\[|(){}'-])")
+// RediSearch reads punctuation and whitespace in a tag query as syntax, so all of it is escaped.
+private val escapeTagCharsRegex = Regex("[^\\p{L}\\p{M}\\p{N}_]")
 
 @Service
 class RedisService(
@@ -149,7 +150,7 @@ class RedisService(
     fun findByBaseName(baseName: String, pageable: Pageable): Page<EncoreJob> =
         findByQuery("@baseName:{${escapeTag(baseName)}}", pageable)
 
-    private fun escapeTag(tag: String): String = tag.replace(escapeTagCharsRegex, "\\\\")
+    private fun escapeTag(tag: String): String = tag.replace(escapeTagCharsRegex) { "\\" + it.value }
 
     private fun findByQuery(query: String, pageable: Pageable): Page<EncoreJob> {
         val searchArgs = searchArgs(pageable)

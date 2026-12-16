@@ -136,6 +136,43 @@ class RedisServiceTest {
     }
 
     @Test
+    fun `findByExternalId finds ids with punctuation and spaces`() {
+        val externalIds = listOf(
+            "urn:svt:video/1234",
+            "user@example.com",
+            "a.b,c;d",
+            "with space",
+            "quote\"double",
+            "hash#tag!",
+            "a~b+c=d&e*f^g\$h%i",
+            "back\\slash",
+            "<angle>?",
+            "Bästa avsnittet.mp4",
+            "日本 ドラマ",
+            "Cafe\u0301 Noe\u0308l",
+        )
+        externalIds.forEach { redisService.save(job(externalId = it)) }
+        redisService.save(job(externalId = "unrelated"))
+
+        externalIds.forEach { externalId ->
+            val page = redisService.findByExternalId(externalId, PageRequest.of(0, 10, Sort.by(Sort.Order.desc("createdDate"))))
+            assertThat(page.content.map { it.externalId })
+                .`as`("search for externalId %s", externalId)
+                .containsExactly(externalId)
+        }
+    }
+
+    @Test
+    fun `findByBaseName finds names with spaces and dots`() {
+        redisService.save(job(baseName = "my clip.v2"))
+        redisService.save(job(baseName = "my"))
+
+        val page = redisService.findByBaseName("my clip.v2", PageRequest.of(0, 10, Sort.by(Sort.Order.desc("createdDate"))))
+
+        assertThat(page.content.map { it.baseName }).containsExactly("my clip.v2")
+    }
+
+    @Test
     fun `findByBaseName filters by baseName`() {
         redisService.save(job(baseName = "FILE_A"))
         redisService.save(job(baseName = "FILE_B"))
