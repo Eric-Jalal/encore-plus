@@ -56,7 +56,7 @@ data class ThumbnailEncode(
             "q:v" to "$quality",
         )
 
-        val fileRegex = Regex("${job.baseName}$suffix\\d{$suffixZeroPad}\\.jpg")
+        val fileRegex = Regex("${Regex.escape("${job.baseName}$suffix")}\\d{$suffixZeroPad}\\.jpg")
 
         return Output(
             id = "${suffix}0${suffixZeroPad}d.jpg",
@@ -65,7 +65,7 @@ data class ThumbnailEncode(
                 filter = filter,
                 inputLabels = listOf(inputLabel),
             ),
-            output = "${job.baseName}$suffix%0${suffixZeroPad}d.jpg",
+            output = "${imageSequencePrefix(job.baseName + suffix)}%0${suffixZeroPad}d.jpg",
             postProcessor = { outputFolder ->
                 outputFolder.listFiles().orEmpty().filter { it.name.matches(fileRegex) }
             },

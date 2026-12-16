@@ -79,7 +79,7 @@ data class ThumbnailMapEncode(
                 filter = "select=$select,pad=$pad,scale=$scale",
                 inputLabels = listOf(inputLabel),
             ),
-            output = tempFolder.resolve("${job.baseName}$suffix%04d.png").toString(),
+            output = tempFolder.resolve("${imageSequencePrefix(job.baseName + suffix)}%04d.png").toString(),
             postProcessor = { outputFolder ->
                 try {
                     val targetFile = outputFolder.resolve("${job.baseName}$suffix.$format")
@@ -87,7 +87,7 @@ data class ThumbnailMapEncode(
                         "ffmpeg",
                         "-y",
                         "-i",
-                        "${job.baseName}$suffix%04d.png",
+                        "${imageSequencePrefix(job.baseName + suffix)}%04d.png",
                         "-vf",
                         "tile=${cols}x$rows",
                         "-frames:v",

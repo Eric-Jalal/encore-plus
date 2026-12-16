@@ -5,6 +5,7 @@
 package se.svt.oss.encore.model.profile
 
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import se.svt.oss.encore.Assertions.assertThat
 import se.svt.oss.encore.Assertions.assertThatThrownBy
 import se.svt.oss.encore.config.EncodingProperties
@@ -13,6 +14,7 @@ import se.svt.oss.encore.longVideoFile
 import se.svt.oss.encore.model.input.AudioVideoInput
 import se.svt.oss.encore.model.input.DEFAULT_VIDEO_LABEL
 import se.svt.oss.encore.model.output.VideoStreamEncode
+import java.io.File
 
 class ThumbnailEncodeTest {
 
@@ -39,6 +41,21 @@ class ThumbnailEncodeTest {
                     inputLabels = listOf(DEFAULT_VIDEO_LABEL),
                 ),
             )
+    }
+
+    @Test
+    fun `base name with regex and percent characters`(@TempDir outputFolder: File) {
+        val baseName = "clip (1)+50%"
+        val output = encode.getOutput(
+            job = defaultEncoreJob().copy(baseName = baseName),
+            encodingProperties = EncodingProperties(),
+        )
+        assertThat(output).hasOutput("clip (1)+50%%_thumb%02d.jpg")
+
+        val thumbnails = listOf("${baseName}_thumb01.jpg", "${baseName}_thumb02.jpg")
+        (thumbnails + "other_thumb01.jpg").forEach { outputFolder.resolve(it).createNewFile() }
+        org.assertj.core.api.Assertions.assertThat(output!!.postProcessor.process(outputFolder).map { it.name })
+            .containsExactlyInAnyOrderElementsOf(thumbnails)
     }
 
     @Test
