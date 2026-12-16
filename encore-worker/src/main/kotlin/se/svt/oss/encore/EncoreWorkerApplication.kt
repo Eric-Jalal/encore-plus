@@ -33,7 +33,7 @@ class EncoreWorkerApplication(
         }
     }
 
-    private fun poll() {
+    private tailrec fun poll() {
         val queueNo = encoreProperties.pollQueue ?: 0
         log.info { "Polling queue $queueNo" }
         val jobRun = queueService.poll(queueNo, encoreService::encode)
