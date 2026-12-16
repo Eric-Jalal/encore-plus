@@ -72,6 +72,19 @@ class EncoreIntegrationTest(wireMockRuntimeInfo: WireMockRuntimeInfo) : EncoreIn
     }
 
     @Test
+    fun segmentedEncodeWithSpecialCharactersInBaseName(@TempDir outputDir: File) {
+        val baseName = "it's 100% a clip"
+        val job = job(outputDir).copy(
+            baseName = baseName,
+            profile = "audio-streams",
+            segmentLength = 3.84,
+            priority = 100,
+        )
+        val expectedOutPut = listOf(outputDir.resolve("$baseName.mp4").absolutePath)
+        successfulTest(job, expectedOutPut)
+    }
+
+    @Test
     fun multipleInputsWithSeekAndDuration(@TempDir outputDir: File) {
         val baseName = "clip"
         val job = job(outputDir).copy(

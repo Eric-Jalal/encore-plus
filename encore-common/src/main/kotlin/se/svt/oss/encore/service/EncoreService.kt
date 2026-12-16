@@ -31,6 +31,7 @@ import se.svt.oss.encore.model.Status
 import se.svt.oss.encore.model.output.PooledMetric
 import se.svt.oss.encore.model.queue.QueueItem
 import se.svt.oss.encore.process.baseName
+import se.svt.oss.encore.process.concatListEntry
 import se.svt.oss.encore.process.numSegments
 import se.svt.oss.encore.process.segmentDuration
 import se.svt.oss.encore.process.segmentLengthOrThrow
@@ -125,7 +126,7 @@ class EncoreService(
                         ?.forEach {
                             val suffix = it.replaceFirst(segmentBaseName, "")
                             suffixes.add(suffix)
-                            outWorkDir.resolve("$suffix.txt").appendText("file $it\n")
+                            outWorkDir.resolve("$suffix.txt").appendText(concatListEntry(it))
                         }
                 }
                 val outputFolder = File(encoreJob.outputFolder)

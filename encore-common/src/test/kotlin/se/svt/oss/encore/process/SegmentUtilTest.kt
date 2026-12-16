@@ -28,6 +28,17 @@ class SegmentUtilTest {
     }
 
     @Test
+    fun baseNameWithPercentSign() {
+        assertThat(job.copy(baseName = "100%_done").baseName(2)).isEqualTo("100%_done_00002")
+    }
+
+    @Test
+    fun concatListEntryIsQuoted() {
+        assertThat(concatListEntry("clip_00001_x264.mp4")).isEqualTo("file 'clip_00001_x264.mp4'\n")
+        assertThat(concatListEntry("it's a clip_00001.mp4")).isEqualTo("file 'it'\\''s a clip_00001.mp4'\n")
+    }
+
+    @Test
     fun missingSegmentLength() {
         val encoreJob = job.copy(segmentLength = null)
         val message = "No segmentLength in job!"
