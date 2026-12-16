@@ -24,7 +24,12 @@ Encore is configured via standard Spring Boot mechanisms — `application.yml`, 
 | `enabled` | boolean | `false` | Enable HTTP basic authentication |
 | `users`   | map     | `{}`    | Named user accounts — see below  |
 
-When `enabled` is `true`, at least one user must be configured or the application will fail to start.
+When `enabled` is `true`, at least one user or one [sign-in provider](web-ui.md#single-sign-on) must be configured or the application will fail to start.
+
+| Property     | Type | Default | Description                                                                                 |
+| ------------ | ---- | ------- | ------------------------------------------------------------------------------------------- |
+| `sso.admin`  | list | `[]`    | Rules that give the `ADMIN` role to people signed in through a provider — see [Single sign-on](web-ui.md#who-gets-which-role) |
+| `sso.user`   | list | `[]`    | Rules that give the `USER` role to people signed in through a provider                      |
 
 ### User configuration (`encore-settings.security.users.<name>.*`)
 
@@ -58,6 +63,7 @@ encore-settings:
 | Property  | Type    | Default | Description                                                                       |
 | --------- | ------- | ------- | --------------------------------------------------------------------------------- |
 | `enabled` | boolean | `true`  | Serve the [web UI](web-ui.md) at `/ui/` from `encore-web`, and redirect `/` there |
+| `password-sign-in` | boolean | `true` | Let `security.users` sign in to the web UI with their password (they keep basic auth for the API either way) |
 
 ## OpenAPI settings (`encore-settings.open-api.*`)
 
