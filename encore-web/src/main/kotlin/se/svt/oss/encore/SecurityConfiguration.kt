@@ -6,7 +6,9 @@
 
 package se.svt.oss.encore
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest
 import org.springframework.context.annotation.Bean
@@ -25,12 +27,14 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder
 import org.springframework.security.crypto.password.NoOpPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
 import org.springframework.security.provisioning.InMemoryUserDetailsManager
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.AuthenticationFailureHandler
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint
 import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter
@@ -39,9 +43,12 @@ import org.springframework.security.web.savedrequest.NullRequestCache
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 import org.springframework.security.web.util.matcher.RequestMatcher
 import se.svt.oss.encore.config.EncoreProperties
+import se.svt.oss.encore.sso.SsoUserService
 import se.svt.oss.encore.ui.UI_PATH
 import se.svt.oss.encore.ui.UI_SIGN_IN_PATH
 import se.svt.oss.encore.ui.UI_SIGN_OUT_PATH
+
+private val log = KotlinLogging.logger { }
 
 private const val ROLE_USER = "USER"
 private const val ROLE_ADMIN = "ADMIN"
@@ -55,7 +62,10 @@ private const val UI_CONTENT_SECURITY_POLICY = "default-src 'none'; script-src '
 
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
-class SecurityConfiguration(private val encoreProperties: EncoreProperties) {
+class SecurityConfiguration(
+    private val encoreProperties: EncoreProperties,
+    private val clientRegistrations: ObjectProvider<ClientRegistrationRepository>,
+) {
 
     @Bean
     fun passwordEncoder(): PasswordEncoder {
@@ -74,8 +84,8 @@ class SecurityConfiguration(private val encoreProperties: EncoreProperties) {
         if (!encoreProperties.security.enabled) {
             return InMemoryUserDetailsManager()
         }
-        require(encoreProperties.security.users.isNotEmpty()) {
-            "Security is enabled but no users are configured"
+        require(encoreProperties.security.users.isNotEmpty() || clientRegistrations.ifAvailable != null) {
+            "Security is enabled but no users or sign-in providers are configured"
         }
         val users = encoreProperties.security.users.map { (username, config) ->
             User.builder()
@@ -125,7 +135,7 @@ class SecurityConfiguration(private val encoreProperties: EncoreProperties) {
                 // Nothing replays a request after sign-in (the ui keeps its own place), so a refused api
                 // call never needs a session to remember it in.
                 requestCache { requestCache = NullRequestCache() }
-                if (uiEnabled) {
+                if (uiEnabled && passwordSignIn()) {
                     // People sign in once in the ui and keep a session cookie; api clients send basic auth as before.
                     formLogin {
                         loginPage = UI_PATH
@@ -137,6 +147,20 @@ class SecurityConfiguration(private val encoreProperties: EncoreProperties) {
                             response.status = HttpServletResponse.SC_UNAUTHORIZED
                         }
                     }
+                }
+                val providers = clientRegistrations.ifAvailable
+                if (uiEnabled && providers != null) {
+                    // Sign-in through the organization's own OpenID Connect provider: Google, Microsoft Entra ID,
+                    // Okta, Keycloak and others, configured with spring.security.oauth2.client.*
+                    oauth2Login {
+                        clientRegistrationRepository = providers
+                        loginPage = UI_PATH
+                        defaultSuccessUrl(UI_PATH, true)
+                        authenticationFailureHandler = ssoFailureHandler()
+                        userInfoEndpoint { oidcUserService = SsoUserService(encoreProperties.security.sso) }
+                    }
+                }
+                if (uiEnabled) {
                     logout {
                         logoutUrl = UI_SIGN_OUT_PATH
                         logoutSuccessHandler = HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)
@@ -153,6 +177,17 @@ class SecurityConfiguration(private val encoreProperties: EncoreProperties) {
             }
         }
         return http.build()
+    }
+
+    private fun passwordSignIn() = encoreProperties.ui.passwordSignIn && encoreProperties.security.users.isNotEmpty()
+
+    /** A failed provider sign-in is logged for whoever runs Encore, and the ui says that it failed. */
+    private fun ssoFailureHandler(): AuthenticationFailureHandler {
+        val redirect = SimpleUrlAuthenticationFailureHandler("$UI_PATH?sign-in-error")
+        return AuthenticationFailureHandler { request, response, exception ->
+            log.warn { "Sign-in through a provider failed: ${exception.message}" }
+            redirect.onAuthenticationFailure(request, response, exception)
+        }
     }
 
     /**

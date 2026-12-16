@@ -70,6 +70,39 @@ data class EncoreProperties(
     data class Security(
         val enabled: Boolean = false,
         val users: Map<String, UserConfig> = emptyMap(),
+        /**
+         * roles for people who sign in to the web ui through an OpenID Connect provider
+         * (spring.security.oauth2.client.registration.*)
+         */
+        val sso: Sso = Sso(),
+    )
+
+    data class Sso(
+        /**
+         * a person whose sign-in matches any of these rules gets the ADMIN role
+         */
+        val admin: List<ClaimRule> = emptyList(),
+        /**
+         * a person whose sign-in matches any of these rules gets the USER role
+         */
+        val user: List<ClaimRule> = emptyList(),
+    )
+
+    data class ClaimRule(
+        /**
+         * registration id of the provider the rule applies to; every provider when not set
+         */
+        val provider: String? = null,
+        /**
+         * name of a claim of the signed-in person, such as email, hd, groups or roles; a dotted path
+         * such as realm_access.roles reads a nested claim. An email claim matches only when the
+         * provider marks it verified (email_verified)
+         */
+        val claim: String,
+        /**
+         * the rule matches when the claim, or any element of a list claim, equals one of these
+         */
+        val values: List<String>,
     )
 
     data class UserConfig(
@@ -84,6 +117,11 @@ data class EncoreProperties(
          * serve the web ui at /ui/ from encore-web
          */
         val enabled: Boolean = true,
+        /**
+         * let the users in encore-settings.security.users sign in to the web ui with their password.
+         * They can still use the api with basic auth when this is off
+         */
+        val passwordSignIn: Boolean = true,
     )
 
     data class OpenApi(
