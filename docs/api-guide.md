@@ -10,6 +10,8 @@ A running Encore instance provides interactive API documentation:
 - **OpenAPI spec (JSON):** `http(s)://your-instance/v3/api-docs/`
 - **OpenAPI spec (YAML):** `http(s)://your-instance/v3/api-docs.yaml`
 
+For people rather than programs, the [web UI](web-ui.md) at `http(s)://your-instance/ui/` covers the same endpoints.
+
 ## Submit a job
 
 `POST /encoreJobs`
