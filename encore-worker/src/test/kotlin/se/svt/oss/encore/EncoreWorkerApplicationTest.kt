@@ -11,6 +11,7 @@ import io.mockk.junit5.MockKExtension
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -73,6 +74,22 @@ class EncoreWorkerApplicationTest {
         every { encoreProperties.workerDrainQueue } returns true
         application.run()
         verify(exactly = 2) { queueService.poll(1, encoreService::encode) }
+        verify { SpringApplication.exit(applicationContext) }
+    }
+
+    @Test
+    fun drainQueueInConstantStackDepth() {
+        val jobs = 1_000
+        val stackDepths = mutableListOf<Int>()
+        every { encoreProperties.workerDrainQueue } returns true
+        every { queueService.poll(any(), any()) } answers {
+            stackDepths.add(Thread.currentThread().stackTrace.size)
+            stackDepths.size < jobs
+        }
+        application.run()
+        assertThat(stackDepths).hasSize(jobs)
+        // One stack frame per drained job would overflow the stack on a long queue.
+        assertThat(stackDepths.max() - stackDepths.min()).isLessThan(10)
         verify { SpringApplication.exit(applicationContext) }
     }
 }
