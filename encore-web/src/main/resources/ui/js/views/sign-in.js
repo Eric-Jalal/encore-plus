@@ -5,6 +5,9 @@
 import { api, setCsrf } from '../api.js';
 import { field, h } from '../dom.js';
 
+// The page to come back to after the provider's sign-in; the round trip through the provider loses the hash.
+export const RETURN_TO_KEY = 'encore.returnTo';
+
 function brand() {
   return h('div', { class: 'brand' }, h('img', { src: 'favicon.svg', alt: '' }), 'Encore');
 }
@@ -48,19 +51,41 @@ function passwordForm(onSignedIn) {
   field({ label: 'Password', control: password }),
   submit,
   );
-  queueMicrotask(() => username.focus());
+  queueMicrotask(() => { if (!document.activeElement || document.activeElement === document.body) username.focus(); });
   return form;
 }
 
 export function renderSignIn(session, { onSignedIn }) {
   const options = session.signIn ?? {};
+  const providers = options.providers ?? [];
   const parts = [];
 
+  const params = new URLSearchParams(location.search);
+  if (params.has('sign-in-error')) {
+    parts.push(h('div', { class: 'notice danger', role: 'alert' },
+      h('div', null, h('strong', null, 'Sign-in did not complete'),
+        'Try again. If it keeps failing, the encore-web log says why.')));
+    // Drop the marker, so a reload does not show the message again.
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+
+  if (providers.length) {
+    parts.push(h('div', { class: 'providers' },
+      providers.map((provider) => h('a', {
+        class: 'btn block',
+        href: `../oauth2/authorization/${encodeURIComponent(provider.id)}`,
+        onclick: () => {
+          if (location.hash.startsWith('#/')) sessionStorage.setItem(RETURN_TO_KEY, location.hash);
+        },
+      }, `Continue with ${provider.name}`)),
+    ));
+  }
+  if (providers.length && options.password) parts.push(h('div', { class: 'or' }, 'or with a password'));
   if (options.password) parts.push(passwordForm(onSignedIn));
-  else {
+  if (!providers.length && !options.password) {
     parts.push(h('div', { class: 'notice warn' },
       h('div', null, h('strong', null, 'No way to sign in is set up'),
-        'Ask the person who runs Encore to add users under encore-settings.security.users.')));
+        'Ask the person who runs Encore to add a sign-in provider or users.')));
   }
 
   return h('div', { class: 'signin' },

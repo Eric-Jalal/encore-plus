@@ -8,7 +8,7 @@ import { renderJob } from './views/job.js';
 import { renderJobs } from './views/jobs.js';
 import { renderNewJob } from './views/new-job.js';
 import { renderQueue } from './views/queue.js';
-import { renderNoAccess, renderSignIn } from './views/sign-in.js';
+import { renderNoAccess, renderSignIn, RETURN_TO_KEY } from './views/sign-in.js';
 
 const app = document.getElementById('app');
 const toasts = document.getElementById('toasts');
@@ -164,6 +164,11 @@ function show() {
     document.title = 'No access · Encore';
     replace(app, renderNoAccess(session, { onSignOut: signOut }));
     return;
+  }
+  const returnTo = sessionStorage.getItem(RETURN_TO_KEY);
+  if (returnTo) {
+    sessionStorage.removeItem(RETURN_TO_KEY);
+    if (returnTo.startsWith('#/')) history.replaceState(null, '', returnTo);
   }
   shell();
   route();
