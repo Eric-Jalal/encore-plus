@@ -1,31 +1,144 @@
-# SVT Encore
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="plus/assets/logo-dark.svg">
+    <img src="plus/assets/logo-light.svg" alt="Encore Plus" width="400">
+  </picture>
+</p>
 
-[![License](https://img.shields.io/badge/license-EUPL-brightgreen.svg)](https://eupl.eu/)
-[![REUSE status](https://api.reuse.software/badge/github.com/svt/encore)](https://api.reuse.software/info/github.com/svt/encore)
-[![Latest release](https://img.shields.io/github/v/release/svt/encore)](https://github.com/svt/encore/releases)
+<p align="center">
+  <b>Video transcoding as a service, built on FFmpeg and Spring Boot.</b><br>
+  Now with a web UI, and sign-in with the accounts your company already has.
+</p>
 
-<img align="center" width="30%" src="docs/assets/encore_logo.png">
+<p align="center">
+  <a href="LICENSE"><img alt="License EUPL-1.2" src="https://img.shields.io/badge/license-EUPL--1.2-1f7a3a"></a>
+  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-1f7a3a">
+  <img alt="Kotlin 2.3" src="https://img.shields.io/badge/Kotlin-2.3-1f7a3a">
+  <img alt="Spring Boot 4.1" src="https://img.shields.io/badge/Spring%20Boot-4.1-1f7a3a">
+  <img alt="FFmpeg 9" src="https://img.shields.io/badge/FFmpeg-9-1f7a3a">
+  <a href="https://github.com/svt/encore"><img alt="Built on svt/encore" src="https://img.shields.io/badge/built%20on-svt%2Fencore-57606a"></a>
+</p>
 
-**Scalable video transcoding as a service, built on [FFmpeg](https://www.ffmpeg.org/) and [Spring Boot](https://spring.io/projects/spring-boot).**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="plus/assets/jobs-dark.png">
+  <img src="plus/assets/jobs-light.png" alt="The job list: queued, running, failed, cancelled and finished jobs, with live progress">
+</picture>
 
-Encore wraps FFmpeg behind a REST API and queues transcoding jobs in Redis, distributing work across a horizontally scalable pool of workers. Jobs are defined by reusable YAML transcoding profiles, routed through priority queues so urgent work stays unblocked, and report progress via HTTP callbacks.
+Encore Plus is [SVT's Encore](https://github.com/svt/encore) with the parts we wanted for running it inside a company: a web UI for the people who don't live in Swagger, sign-in through the identity provider you already pay for, and a handful of bug fixes.
 
-It targets advanced users integrating transcoding into automated pipelines — for example, as part of a VOD (Video On Demand) workflow. Encore has been in production at SVT since 2019 and open source since 2021.
+Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, jobs queued in Redis with priorities, reusable YAML transcoding profiles, progress callbacks, segmented encoding, VMAF, and as many workers as your cluster can afford. Our additions live in their own corners of the code, so keeping up with upstream stays boring. Boring is good.
 
-**Full documentation: [svt.github.io/encore](https://svt.github.io/encore/)**
+## What's extra
 
-## Quickstart
+|                          | Encore                                  | Encore Plus                                                                                          |
+| ------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Web UI**               | Swagger UI                              | Jobs, job details, a new-job form and the queue, all updating live                                   |
+| **Sign-in**              | HTTP basic auth                         | Basic auth for API clients as before, plus browser sign-in with Google, Microsoft Entra ID, Okta, Keycloak or any OpenID Connect provider |
+| **Who can do what**      | A role per configured user              | The same, plus roles from your provider: Workspace domain, group, app role or verified email          |
+| **Searching jobs**       | Fails on `:` `@` `.` `/` or spaces      | Finds them                                                                                           |
+| **Segmented jobs**       | `%`, spaces or `'` in the name break them; a failed segment shows as Cancelled | Work, and failures show as Failed                                       |
+| **Thumbnails and VMAF**  | Some file and folder names break them   | Fixed                                                                                                |
+| **Worker draining**      | Grows the stack with every job          | Constant stack, however long the queue                                                               |
+| **Run it locally**       | Pulls SVT's image                       | [`plus/`](plus) builds this repository, FFmpeg included                                              |
 
-```bash
-docker compose up
+The exact difference, always up to date: [compare with svt/encore](https://github.com/svt/encore/compare/master...Eric-Jalal:encore-plus:master).
+
+## The web UI
+
+Open your Encore and you get this instead of an error page. Follow jobs as they run, find any job by its external id, base name or profile, read why something failed, cancel what shouldn't run and run again what should. Admins create jobs with a form, or with the raw JSON when the form isn't enough. Viewers see everything and can break nothing.
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="plus/assets/job-dark.png">
+        <img src="plus/assets/job-light.png" alt="A finished job: progress, the request, the analyzed input and five output files">
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="plus/assets/new-dark.png">
+        <img src="plus/assets/new-light.png" alt="The new job form, with help text taken from the API">
+      </picture>
+    </td>
+  </tr>
+</table>
+
+It's plain HTML, CSS and JavaScript modules served by `encore-web` itself, about 2,100 lines. No npm, no framework, no build step, no third-party code. There is nothing to upgrade and nothing for Dependabot to nag you about, and it ships inside the same jar and image as the rest of Encore. The help text in the form is read from the API's own OpenAPI document, so it keeps up with the API without anyone touching the UI.
+
+It is careful in the boring ways too: a strict Content-Security-Policy, CSRF protection for browser sessions, light and dark themes, keyboard focus that survives the live refresh, and it still works behind a proxy that serves Encore under a path prefix.
+
+More in [docs/web-ui.md](docs/web-ui.md).
+
+## Sign in with the accounts you already have
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="plus/assets/signin-dark.png">
+  <img align="right" width="340" src="plus/assets/signin-light.png" alt="The sign-in page, with a company SSO button and a password form">
+</picture>
+
+Configure your provider the standard Spring way and it shows up as a button. Encore runs the OpenID Connect flow, checks the signed ID token, and then gives out roles only where you said so. Signing in by itself gets you exactly nothing, which is how it should be.
+
+```yaml
+spring.security.oauth2.client.registration.google:
+  client-id: your-client-id
+  client-secret: your-client-secret
+  scope: openid,email,profile
+
+encore-settings:
+  security:
+    enabled: true
+    sso:
+      admin:
+        - claim: email
+          values: [alice@example.com]
+      user:
+        - provider: google
+          claim: hd
+          values: [example.com]
 ```
 
-Starts Redis and `encore-web` using the bundled [`docker-compose.yml`](docker-compose.yml). See [Getting Started](https://svt.github.io/encore/getting-started/) for creating a profile and submitting your first job.
+Email rules only count when the provider says the address is verified. Ofcourse you can mix in Entra app roles, Okta groups or Keycloak realm roles; there are ready configs for all of them in [docs/web-ui.md](docs/web-ui.md#single-sign-on). API clients keep using basic auth, so your pipelines don't notice a thing.
 
-## Contributing
+<br clear="right">
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report bugs and request features via [GitHub Issues](https://github.com/svt/encore/issues).
+## Try it
+
+You need Docker. That's it.
+
+```bash
+git clone https://github.com/Eric-Jalal/encore-plus.git
+cd encore-plus
+docker compose -f plus/compose.yml up --build
+```
+
+The first build takes a few minutes while Gradle downloads a good part of Maven Central. Then open <http://localhost:8080>, drop a video into `plus/media`, and create a job with the profile `web`, output folder `/media/out` and input `/media/<your file>`. You get a 720p and a 360p MP4 and a few thumbnails in `plus/media/out`. Or skip the UI:
+
+```bash
+curl -X POST http://localhost:8080/encoreJobs \
+  -H 'Content-Type: application/json' \
+  -d '{"profile": "web", "baseName": "my_video", "outputFolder": "/media/out",
+       "inputs": [{"type": "AudioVideo", "uri": "/media/my_video.mp4"}]}'
+```
+
+Locally, security is off and the UI says so with a yellow **Open access** badge. To turn on sign-in, or change anything else, edit [`plus/config/application.yml`](plus/config/application.yml); it has the examples commented in. Your own profiles go in [`plus/profiles`](plus/profiles).
+
+Running it for real? It's still Encore: [deployment](docs/deployment.md), [transcoding profiles](docs/transcoding-profiles.md), [the API](docs/api-guide.md), [all settings](docs/configuration.md). [`plus/Dockerfile`](plus/Dockerfile) builds the image with FFmpeg 9 and MediaInfo, if you don't want to bring your own base image.
+
+## Things to know
+
+- **No published images or releases.** Build with [`plus/Dockerfile`](plus/Dockerfile), or with Gradle and Java 25 (`./gradlew build`). The images under `ghcr.io/svt` are upstream Encore, without any of the above.
+- **Sessions live in memory.** With several `encore-web` replicas behind a load balancer, turn on session affinity, or people get asked to sign in again on every other request.
+- **API clients use basic auth.** Tokens from your identity provider work for people in the browser, not for API calls.
+- **Signing out of Encore** doesn't sign you out of Google. That one is between you and Google.
+- **The docs site at svt.github.io/encore** describes upstream Encore. The files in [`docs/`](docs) here are the same docs plus the extras.
+
+## Credits
+
+Encore is made by [SVT](https://www.svt.se), Sweden's public service television, and has run their transcoding in production since 2019. The hard parts are theirs: the queueing, the profiles, the FFmpeg plumbing. Encore Plus is an independent fork and is not made, endorsed or supported by SVT. Bugs that also exist in Encore are worth reporting to [svt/encore](https://github.com/svt/encore/issues) as well, so everyone gets the fix and not just a seperate copy of it.
+
+Issues and pull requests are welcome here. The usual rules apply: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Copyright 2020–2026 Sveriges Television AB. Licensed under [EUPL-1.2-or-later](LICENSE).
+[EUPL-1.2-or-later](LICENSE), like Encore. Copyright 2020-2026 Sveriges Television AB and the Encore Plus contributors.

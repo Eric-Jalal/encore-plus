@@ -28,7 +28,7 @@ When `enabled` is `true`, at least one user or one [sign-in provider](web-ui.md#
 
 | Property     | Type | Default | Description                                                                                 |
 | ------------ | ---- | ------- | ------------------------------------------------------------------------------------------- |
-| `sso.admin`  | list | `[]`    | Rules that give the `ADMIN` role to people signed in through a provider — see [Single sign-on](web-ui.md#who-gets-which-role) |
+| `sso.admin`  | list | `[]`    | Rules that give the `ADMIN` role to people signed in through a provider. See [Single sign-on](web-ui.md#who-gets-which-role) |
 | `sso.user`   | list | `[]`    | Rules that give the `USER` role to people signed in through a provider                      |
 
 ### User configuration (`encore-settings.security.users.<name>.*`)

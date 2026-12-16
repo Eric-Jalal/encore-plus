@@ -95,3 +95,9 @@ path = "gradle/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2007-2020 The original author or authors <info@gradle.com>"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "plus/assets/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Eric Jalal"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
