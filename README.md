@@ -39,6 +39,7 @@ Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, j
 | **Segmented jobs**       | `%`, spaces or `'` in the name break them; a failed segment shows as Cancelled | Work, and failures show as Failed                                       |
 | **Thumbnails and VMAF**  | Some file and folder names break them   | Fixed                                                                                                |
 | **Worker draining**      | Grows the stack with every job          | Constant stack, however long the queue                                                               |
+| **Installing on servers** | Docker images, or by hand             | [A wizard](docs/install.md) for RHEL, Rocky, Alma, Debian and Ubuntu: Java, FFmpeg, MediaInfo and Redis, then the doctor, then a locked-down systemd service |
 | **Checking an install**  | Wait for the first job to fail          | [`doctor`](docs/doctor.md): FFmpeg, MediaInfo, the encoders and filters your profiles need, Redis and storage, checked in one go |
 | **Run it locally**       | Pulls SVT's image                       | [`plus/`](plus) builds this repository, FFmpeg included                                              |
 
@@ -146,6 +147,8 @@ Locally, security is off and the UI says so with a yellow **Open access** badge.
 ```bash
 docker compose -f plus/compose.yml exec encore java -jar encore-web.jar doctor
 ```
+
+Running it on plain Linux servers instead? `sudo plus/install.sh` installs Java 25, FFmpeg, MediaInfo and Redis 8 on RHEL, Rocky, Alma, Debian or Ubuntu, asks you a few questions, runs the doctor and starts Encore as a systemd service. Details and the questions it asks: [docs/install.md](docs/install.md).
 
 Running it for real? It's still Encore: [deployment](docs/deployment.md), [transcoding profiles](docs/transcoding-profiles.md), [the API](docs/api-guide.md), [all settings](docs/configuration.md). [`plus/Dockerfile`](plus/Dockerfile) builds the image with FFmpeg 9 and MediaInfo, if you don't want to bring your own base image.
 

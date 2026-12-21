@@ -14,6 +14,7 @@ edit_uri = "edit/master/docs"
 nav = [
   { "Home" = "index.md" },
   { "Getting started" = "getting-started.md" },
+  { "Installing on Linux" = "install.md" },
   { "Deployment" = "deployment.md" },
   { "Transcoding profiles" = "transcoding-profiles.md" },
   { "API guide" = "api-guide.md" },
