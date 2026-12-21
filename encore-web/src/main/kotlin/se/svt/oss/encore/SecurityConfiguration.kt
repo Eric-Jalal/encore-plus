@@ -43,6 +43,7 @@ import org.springframework.security.web.savedrequest.NullRequestCache
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 import org.springframework.security.web.util.matcher.RequestMatcher
 import se.svt.oss.encore.config.EncoreProperties
+import se.svt.oss.encore.doctor.DOCTOR_PATH
 import se.svt.oss.encore.sso.SsoUserService
 import se.svt.oss.encore.ui.UI_PATH
 import se.svt.oss.encore.ui.UI_SIGN_IN_PATH
@@ -128,6 +129,7 @@ class SecurityConfiguration(
                     authorize(HttpMethod.GET, "/queueCount", hasRole(ROLE_USER))
                     authorize(HttpMethod.POST, "/encoreJobs", hasRole(ROLE_ADMIN))
                     authorize(HttpMethod.POST, "/encoreJobs/*/cancel", hasRole(ROLE_ADMIN))
+                    authorize(HttpMethod.GET, DOCTOR_PATH, hasRole(ROLE_ADMIN))
                     authorize(anyRequest, denyAll)
                 }
                 httpBasic { authenticationEntryPoint = apiEntryPoint() }

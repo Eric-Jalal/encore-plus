@@ -113,6 +113,7 @@ export const api = {
   queue: (signal) => request('queue', { signal }),
   queueCount: (signal) => request('queueCount', { signal }),
   apiDocs: () => request('v3/api-docs', { quiet: true }),
+  doctor: (signal) => request('doctor', { signal }),
 };
 
 export const jobsOf = (page) => page?._embedded?.encoreJobs ?? [];

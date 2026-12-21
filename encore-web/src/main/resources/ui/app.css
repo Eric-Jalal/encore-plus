@@ -253,6 +253,16 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .col-job { min-width: 12em; }
 .cell-sub { color: var(--muted); font-size: 13px; word-break: break-all; }
 .nowrap { white-space: nowrap; }
+/* Fixed, so the columns of every card on the health page line up. */
+table.checks { table-layout: fixed; }
+table.checks td:first-child { width: 8em; }
+table.checks th.check-name {
+  width: 11em; padding: 12px; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--text);
+  border-bottom: 1px solid var(--line); vertical-align: top;
+}
+table.checks tr:last-child th { border-bottom: 0; }
+.check-detail { overflow-wrap: anywhere; }
+.check-detail + .hint { margin-top: 4px; }
 .break { word-break: break-all; }
 
 .pager { display: flex; align-items: center; gap: 12px; padding: 12px 20px 16px; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
@@ -276,6 +286,9 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .badge.role { background: var(--surface-2); color: var(--muted); }
 .badge.role::before { display: none; }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge[data-check="OK"] { background: var(--accent-soft); color: var(--accent); }
+.badge[data-check="WARN"] { background: var(--warn-soft); color: var(--warn); }
+.badge[data-check="FAIL"] { background: var(--danger-soft); color: var(--danger); }
 
 @keyframes pulse { 50% { opacity: .35; } }
 
@@ -360,6 +373,8 @@ dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; pad
   .user-name { max-width: 140px; }
   dl.facts { grid-template-columns: 1fr; gap: 2px; }
   dl.facts dd { margin-bottom: 10px; }
+  table.checks td:first-child { width: 7.5em; padding-left: 14px; }
+  table.checks th.check-name { width: 7em; overflow-wrap: anywhere; white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {
