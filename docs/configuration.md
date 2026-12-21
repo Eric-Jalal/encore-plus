@@ -35,7 +35,7 @@ When `enabled` is `true`, at least one user or one [sign-in provider](web-ui.md#
 
 | Field      | Type              | Default      | Description                                                                                    |
 | ---------- | ----------------- | ------------ | ---------------------------------------------------------------------------------------------- |
-| `password` | string            | _(required)_ | Password for the account. Plain text or Spring Security encoder prefix (`{bcrypt}$2a$10$...`). |
+| `password` | string            | _(required)_ | Password for the account. Plain text or Spring Security encoder prefix (`{bcrypt}$2a$10$...`). `java -jar encore-web.jar hash-password` prints a `{bcrypt}` hash for a password. |
 | `role`     | `USER` \| `ADMIN` | `USER`       | Role for the account. `ADMIN` implies `USER`.                                                  |
 
 Roles:
