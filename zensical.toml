@@ -18,6 +18,7 @@ nav = [
   { "Transcoding profiles" = "transcoding-profiles.md" },
   { "API guide" = "api-guide.md" },
   { "Web UI" = "web-ui.md" },
+  { "Doctor" = "doctor.md" },
   { "Configuration reference" = "configuration.md" },
   { "Release history" = "release-history.md" },
   { "About" = "about.md" },

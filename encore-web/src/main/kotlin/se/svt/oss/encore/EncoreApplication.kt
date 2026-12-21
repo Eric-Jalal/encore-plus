@@ -6,10 +6,17 @@ package se.svt.oss.encore
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
+import se.svt.oss.encore.doctor.DOCTOR_COMMAND
+import se.svt.oss.encore.doctor.SecurityDoctorCheck
+import se.svt.oss.encore.doctor.runDoctor
+import kotlin.system.exitProcess
 
 @SpringBootApplication
 class EncoreApplication
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == DOCTOR_COMMAND) {
+        exitProcess(runDoctor("encore-web", args, SecurityDoctorCheck::class.java))
+    }
     runApplication<EncoreApplication>(*args)
 }

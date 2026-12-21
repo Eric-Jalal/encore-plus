@@ -253,3 +253,12 @@ curl http://localhost:8080/queue
 # Get count of items per queue
 curl http://localhost:8080/queueCount
 ```
+
+## Check the installation
+
+```bash
+# Admins only when security is on
+curl -u admin:password http://localhost:8080/doctor
+```
+
+Runs the [doctor](doctor.md) on this instance and returns its report: `status` (`OK`, `WARN` or `FAIL`), `problems`, `warnings` and `checks`, each with `group`, `name`, `status`, `detail` and, when something is off, a `hint`. It takes a second or more, since it runs FFmpeg.

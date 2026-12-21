@@ -39,6 +39,7 @@ Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, j
 | **Segmented jobs**       | `%`, spaces or `'` in the name break them; a failed segment shows as Cancelled | Work, and failures show as Failed                                       |
 | **Thumbnails and VMAF**  | Some file and folder names break them   | Fixed                                                                                                |
 | **Worker draining**      | Grows the stack with every job          | Constant stack, however long the queue                                                               |
+| **Checking an install**  | Wait for the first job to fail          | [`doctor`](docs/doctor.md): FFmpeg, MediaInfo, the encoders and filters your profiles need, Redis and storage, checked in one go |
 | **Run it locally**       | Pulls SVT's image                       | [`plus/`](plus) builds this repository, FFmpeg included                                              |
 
 The exact difference, always up to date: [compare with svt/encore](https://github.com/svt/encore/compare/master...Eric-Jalal:encore-plus:master).
@@ -64,7 +65,7 @@ Open your Encore and you get this instead of an error page. Follow jobs as they 
   </tr>
 </table>
 
-It's plain HTML, CSS and JavaScript modules served by `encore-web` itself, about 2,100 lines. No npm, no framework, no build step, no third-party code. There is nothing to upgrade and nothing for Dependabot to nag you about, and it ships inside the same jar and image as the rest of Encore. The help text in the form is read from the API's own OpenAPI document, so it keeps up with the API without anyone touching the UI.
+It's plain HTML, CSS and JavaScript modules served by `encore-web` itself, about 2,250 lines. No npm, no framework, no build step, no third-party code. There is nothing to upgrade and nothing for Dependabot to nag you about, and it ships inside the same jar and image as the rest of Encore. The help text in the form is read from the API's own OpenAPI document, so it keeps up with the API without anyone touching the UI.
 
 It is careful in the boring ways too: a strict Content-Security-Policy, CSRF protection for browser sessions, light and dark themes, keyboard focus that survives the live refresh, and it still works behind a proxy that serves Encore under a path prefix.
 
@@ -102,6 +103,25 @@ Email rules only count when the provider says the address is verified. Ofcourse 
 
 <br clear="right">
 
+## Ask the doctor
+
+Encore needs FFmpeg 8 or newer, ffprobe, MediaInfo and Redis 8 with the JSON and Search modules. Your profiles may want more: libfdk_aac, libvmaf, SVT's patched `dnenhance` filter. The FFmpeg your distribution ships is probably older than 8 anyway. Normally you find all of this out from the first failed job, at the worst possible moment. Now you can find out before:
+
+```bash
+java -jar encore-web.jar doctor
+```
+
+```text
+FFmpeg build
+  [ OK ] encoders    test encodes passed: libx264, aac, mjpeg
+  [FAIL] libfdk_aac  not in this FFmpeg build; profile archive needs it
+                     -> libfdk_aac is non-free: build FFmpeg yourself with --enable-nonfree --enable-libfdk-aac ...
+```
+
+It reads the same settings Encore reads, parses every profile, makes a one second test clip and reads it back with ffprobe and MediaInfo, test-encodes with every encoder your profiles use, and pokes Redis with the commands Encore actually sends. Every problem comes with what to do about it. It exits with 1 when something is wrong and has `--json` for your pipelines, and admins get the same report in the web UI under **Health**. It runs the same way on worker hosts, wich is where the missing codec usually hides.
+
+More in [docs/doctor.md](docs/doctor.md).
+
 ## Try it
 
 You need Docker. That's it.
@@ -121,7 +141,11 @@ curl -X POST http://localhost:8080/encoreJobs \
        "inputs": [{"type": "AudioVideo", "uri": "/media/my_video.mp4"}]}'
 ```
 
-Locally, security is off and the UI says so with a yellow **Open access** badge. To turn on sign-in, or change anything else, edit [`plus/config/application.yml`](plus/config/application.yml); it has the examples commented in. Your own profiles go in [`plus/profiles`](plus/profiles).
+Locally, security is off and the UI says so with a yellow **Open access** badge. To turn on sign-in, or change anything else, edit [`plus/config/application.yml`](plus/config/application.yml); it has the examples commented in. Your own profiles go in [`plus/profiles`](plus/profiles). After changing either, ask the doctor what it thinks:
+
+```bash
+docker compose -f plus/compose.yml exec encore java -jar encore-web.jar doctor
+```
 
 Running it for real? It's still Encore: [deployment](docs/deployment.md), [transcoding profiles](docs/transcoding-profiles.md), [the API](docs/api-guide.md), [all settings](docs/configuration.md). [`plus/Dockerfile`](plus/Dockerfile) builds the image with FFmpeg 9 and MediaInfo, if you don't want to bring your own base image.
 

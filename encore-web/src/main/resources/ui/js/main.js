@@ -4,6 +4,7 @@
 
 import { api, ApiError, apiUrl, setCsrf } from './api.js';
 import { h, replace } from './dom.js';
+import { renderHealth } from './views/health.js';
 import { renderJob } from './views/job.js';
 import { renderJobs } from './views/jobs.js';
 import { renderNewJob } from './views/new-job.js';
@@ -25,6 +26,7 @@ const ROUTES = [
   { pattern: /^\/jobs\/([0-9a-fA-F-]{36})$/, nav: 'jobs', render: (view, ctx, match) => renderJob(view, ctx, match[1]) },
   { pattern: /^\/new$/, nav: 'new', render: (view, ctx, _match, query) => renderNewJob(view, ctx, query) },
   { pattern: /^\/queue$/, nav: 'queue', render: (view, ctx) => renderQueue(view, ctx) },
+  { pattern: /^\/health$/, nav: 'health', render: (view, ctx) => renderHealth(view, ctx) },
 ];
 
 function canWrite() {
@@ -103,6 +105,7 @@ function shell() {
     h('a', { href: '#/jobs', 'data-nav': 'jobs' }, 'Jobs'),
     h('a', { href: '#/queue', 'data-nav': 'queue' }, 'Queue'),
     canWrite() ? h('a', { href: '#/new', 'data-nav': 'new' }, 'New job') : null,
+    canWrite() ? h('a', { href: '#/health', 'data-nav': 'health' }, 'Health') : null,
   ];
   state.nav = h('nav', { class: 'nav', 'aria-label': 'Main' }, links);
 
