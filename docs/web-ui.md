@@ -6,8 +6,9 @@
 - **Job:** live progress and run time, the request, inputs with their analyzed streams, output files, VMAF quality metrics, the failure message, and the full job as JSON. Admins can cancel a job, or **Run again** to open a copy of the request in the form.
 - **New job:** a form for the common fields, and a JSON view with every field the API accepts. The help under each field comes from the API's own OpenAPI document, so it follows the API without anyone updating the UI.
 - **Queue:** how many jobs and segments are waiting in each priority queue, in order.
+- **Health:** for admins, the [doctor](doctor.md)'s report on this server: FFmpeg, MediaInfo, the profiles and the encoders and filters they need, Redis, storage and sign-in, each with what to do when something is off.
 
-The UI is a thin client: it calls the same endpoints as any API client (`/encoreJobs`, `/queue`, `/queueCount`) and adds no rules of its own. Encore does all the work.
+The UI is a thin client: it calls the same endpoints as any API client (`/encoreJobs`, `/queue`, `/queueCount`, `/doctor`) and adds no rules of its own. Encore does all the work.
 
 ## Design: nothing to maintain
 

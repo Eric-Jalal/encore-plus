@@ -225,7 +225,7 @@ Encore supports optional HTTP basic authentication. When enabled, users are conf
 Roles:
 
 - **USER** — read jobs, access Swagger UI
-- **ADMIN** — create and cancel jobs, plus everything USER can do (`ADMIN` implies `USER`)
+- **ADMIN** — create and cancel jobs, run the [doctor](doctor.md) (`GET /doctor`), plus everything USER can do (`ADMIN` implies `USER`)
 
 Swagger UI (`/swagger-ui/**`) is always accessible without authentication even when security is enabled — authentication is required only when making API calls from the UI.
 
@@ -257,6 +257,8 @@ Spring Boot Actuator exposes health and management endpoints, reachable without 
 | `/actuator/health/readiness` | Kubernetes readiness probe |
 
 Detailed health info (`status` field breakdown per component) is only shown to authenticated `admin` users; anonymous callers get the top-level status only.
+
+To check that a host has what Encore needs (FFmpeg and the encoders and filters the profiles use, MediaInfo, Redis with its modules, a writable temp folder), run the [doctor](doctor.md): `java -jar encore-web.jar doctor` or `java -jar encore-worker.jar doctor` on the host, or `GET /doctor` on a running encore-web. It is not meant as a probe.
 
 ## Local temporary transcoding
 
