@@ -15,8 +15,9 @@ import kotlin.system.exitProcess
 class EncoreApplication
 
 fun main(args: Array<String>) {
-    if (args.firstOrNull() == DOCTOR_COMMAND) {
-        exitProcess(runDoctor("encore-web", args, SecurityDoctorCheck::class.java))
+    when (args.firstOrNull()) {
+        DOCTOR_COMMAND -> exitProcess(runDoctor("encore-web", args, SecurityDoctorCheck::class.java))
+        HASH_PASSWORD_COMMAND -> exitProcess(hashPassword())
     }
     runApplication<EncoreApplication>(*args)
 }
