@@ -7,6 +7,7 @@ package se.svt.oss.encore.service.profile
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding
 import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.core.io.Resource
 import org.springframework.expression.common.TemplateParserContext
 import org.springframework.expression.spel.SpelParserConfiguration
 import org.springframework.expression.spel.standard.SpelExpressionParser
@@ -86,6 +87,12 @@ class ProfileService(
         } else {
             jsonMapper
         }
+
+    /** The profile index, encore-settings.profile.location. */
+    val location: Resource get() = properties.location
+
+    /** The profiles the index names: profile name to the file it is read from, null when the index names none. */
+    fun profileIndex(): Map<String, String?> = mapper().readValue(properties.location.inputStream)
 
     fun getProfile(job: EncoreJob): Profile = try {
         log.debug { "Get profile ${job.profile}. Reading profiles from ${properties.location}" }

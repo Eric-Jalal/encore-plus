@@ -11,10 +11,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.ApplicationContext
 import se.svt.oss.encore.config.EncoreProperties
+import se.svt.oss.encore.doctor.DOCTOR_COMMAND
+import se.svt.oss.encore.doctor.runDoctor
 import se.svt.oss.encore.service.EncoreService
 import se.svt.oss.encore.service.queue.QueueService
+import kotlin.system.exitProcess
 
-private val log = KotlinLogging.logger { }
+// Lazy, so that `doctor` runs before kotlin-logging starts and prints its greeting on stdout.
+private val log by lazy { KotlinLogging.logger { } }
 
 @SpringBootApplication
 class EncoreWorkerApplication(
@@ -44,5 +48,8 @@ class EncoreWorkerApplication(
 }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == DOCTOR_COMMAND) {
+        exitProcess(runDoctor("encore-worker", args))
+    }
     runApplication<EncoreWorkerApplication>(* args)
 }
