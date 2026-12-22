@@ -119,7 +119,7 @@ export function describeMedia(file) {
 }
 
 // media-analyzer gives rates as fractions such as "50/1" or "30000/1001".
-export function formatFraction(value) {
+function formatFraction(value) {
   const match = /^(\d+)\/(\d+)$/.exec(String(value));
   if (!match || Number(match[2]) === 0) return String(value);
   return numberFormat.format(Number(match[1]) / Number(match[2]));

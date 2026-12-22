@@ -42,7 +42,7 @@ export function option(value, label, selected) {
 }
 
 let uniqueId = 0;
-export function nextId(prefix) {
+function nextId(prefix) {
   uniqueId += 1;
   return `${prefix}-${uniqueId}`;
 }

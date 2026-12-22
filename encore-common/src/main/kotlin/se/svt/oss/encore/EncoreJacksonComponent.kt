@@ -6,7 +6,6 @@ package se.svt.oss.encore
 
 import org.springframework.boot.jackson.JacksonComponent
 import se.svt.oss.encore.model.Status
-import se.svt.oss.encore.model.mediafile.AudioLayout
 import se.svt.oss.encore.model.profile.ChannelLayout
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
