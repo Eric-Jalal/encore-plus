@@ -7,7 +7,8 @@
 
 <p align="center">
   <b>Video transcoding as a service, built on FFmpeg and Spring Boot.</b><br>
-  Now with a web UI, and sign-in with the accounts your company already has.
+  Now with a web UI, sign-in with the accounts your company already has,<br>
+  an installer for plain Linux servers and a doctor for when things look off.
 </p>
 
 <p align="center">
@@ -24,7 +25,7 @@
   <img src="plus/assets/jobs-light.png" alt="The job list: queued, running, failed, cancelled and finished jobs, with live progress">
 </picture>
 
-Encore Plus is [SVT's Encore](https://github.com/svt/encore) with the parts we wanted for running it inside a company: a web UI for the people who don't live in Swagger, sign-in through the identity provider you already pay for, and a handful of bug fixes.
+Encore Plus is [SVT's Encore](https://github.com/svt/encore) with the parts we wanted for running it inside a company: a web UI for the people who don't live in Swagger, sign-in through the identity provider you already pay for, an installer for servers without Kubernetes, a doctor that finds what's missing before your first job does, and a handful of bug fixes.
 
 Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, jobs queued in Redis with priorities, reusable YAML transcoding profiles, progress callbacks, segmented encoding, VMAF, and as many workers as your cluster can afford. Our additions live in their own corners of the code, so keeping up with upstream stays boring. Boring is good.
 
@@ -32,7 +33,7 @@ Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, j
 
 |                          | Encore                                  | Encore Plus                                                                                          |
 | ------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Web UI**               | Swagger UI                              | Jobs, job details, a new-job form and the queue, all updating live                                   |
+| **Web UI**               | Swagger UI                              | Jobs, job details, a new-job form and the queue, all updating live, plus a Health page for admins     |
 | **Sign-in**              | HTTP basic auth                         | Basic auth for API clients as before, plus browser sign-in with Google, Microsoft Entra ID, Okta, Keycloak or any OpenID Connect provider |
 | **Who can do what**      | A role per configured user              | The same, plus roles from your provider: Workspace domain, group, app role or verified email          |
 | **Searching jobs**       | Fails on `:` `@` `.` `/` or spaces      | Finds them                                                                                           |
@@ -41,6 +42,7 @@ Underneath it is still Encore, and that's the point. FFmpeg behind a REST API, j
 | **Worker draining**      | Grows the stack with every job          | Constant stack, however long the queue                                                               |
 | **Installing on servers** | Docker images, or by hand             | [A wizard](docs/install.md) for RHEL, Rocky, Alma, Debian and Ubuntu: Java, FFmpeg, MediaInfo and Redis, then the doctor, then a locked-down systemd service |
 | **Checking an install**  | Wait for the first job to fail          | [`doctor`](docs/doctor.md): FFmpeg, MediaInfo, the encoders and filters your profiles need, Redis and storage, checked in one go |
+| **Passwords in config**  | Plain text, or a hash you make yourself | `hash-password` prints a `{bcrypt}` hash to paste in                                                  |
 | **Run it locally**       | Pulls SVT's image                       | [`plus/`](plus) builds this repository, FFmpeg included                                              |
 
 The exact difference, always up to date: [compare with svt/encore](https://github.com/svt/encore/compare/master...Eric-Jalal:encore-plus:master).
@@ -100,7 +102,7 @@ encore-settings:
           values: [example.com]
 ```
 
-Email rules only count when the provider says the address is verified. Ofcourse you can mix in Entra app roles, Okta groups or Keycloak realm roles; there are ready configs for all of them in [docs/web-ui.md](docs/web-ui.md#single-sign-on). API clients keep using basic auth, so your pipelines don't notice a thing.
+Email rules only count when the provider says the address is verified. Ofcourse you can mix in Entra app roles, Okta groups or Keycloak realm roles; there are ready configs for all of them in [docs/web-ui.md](docs/web-ui.md#single-sign-on). API clients keep using basic auth, so your pipelines don't notice a thing. Their passwords don't have to sit in the config in plain text either: `java -jar encore-web.jar hash-password` asks for one and prints a `{bcrypt}` hash to use instead.
 
 <br clear="right">
 
@@ -148,12 +150,39 @@ Locally, security is off and the UI says so with a yellow **Open access** badge.
 docker compose -f plus/compose.yml exec encore java -jar encore-web.jar doctor
 ```
 
-Running it on plain Linux servers instead? `sudo plus/install.sh` installs Java 25, FFmpeg, MediaInfo and Redis 8 on RHEL, Rocky, Alma, Debian or Ubuntu, asks you a few questions, runs the doctor and starts Encore as a systemd service. Details and the questions it asks: [docs/install.md](docs/install.md).
-
 Running it for real? It's still Encore: [deployment](docs/deployment.md), [transcoding profiles](docs/transcoding-profiles.md), [the API](docs/api-guide.md), [all settings](docs/configuration.md). [`plus/Dockerfile`](plus/Dockerfile) builds the image with FFmpeg 9 and MediaInfo, if you don't want to bring your own base image.
+
+## Put it on a server
+
+Not everyone has a Kubernetes cluster lying around, and Encore doesn't need one. Build the jar with JDK 25, on the server or anywhere else, then run the installer as root on RHEL, Rocky, Alma, Oracle Linux, CentOS Stream, Debian or Ubuntu:
+
+```bash
+./gradlew :encore-web:bootJar -x test
+sudo plus/install.sh
+```
+
+It asks a few questions (web or worker, port, where your media lives, a local Redis or one you already have), shows you the plan, and changes nothing untill you say yes. Then it:
+
+- installs Java 25 from the distribution, or Eclipse Temurin where the distribution has none
+- installs MediaInfo from EPEL or apt
+- copies a static FFmpeg 9 out of a container image, because no distribution ships FFmpeg 8 or newer yet
+- installs Redis 8 from Redis' own repository, because the distribution packages come without the JSON and Search modules
+- runs Encore as its own `encore` user in a locked-down systemd unit (`systemd-analyze security` rates it 1.9, lower is better)
+- asks the doctor, and starts the service only when the doctor finds no problems
+
+For Ansible and friends, `--yes` and a few flags skip the questions. A worker on another machine is the same with `:encore-worker:bootJar` and `--role worker --redis redis://...`. Afterwards there is an `encore` command for the daily chores:
+
+```bash
+encore doctor          # is everything still in place
+encore logs            # follow the service log
+encore hash-password   # a {bcrypt} hash for another user
+```
+
+You don't need mp4split, MP4Box, Bento4, Vulkan or an AC-3 library: Encore runs `ffmpeg`, `ffprobe` and `mediainfo` and nothing else. GPU drivers only matter when a profile uses a hardware encoder. The options, upgrading and the rest: [docs/install.md](docs/install.md).
 
 ## Things to know
 
+- **The installer has been tried** on Rocky 8 and 9, Alma 10, Debian 12 and 13 and Ubuntu 24.04, and on Debian 13 with a real systemd, all the way to a finished transcode under the locked-down service. Not yet with SELinux enforcing, or on a RHEL with a real subscription. Tell us how it goes.
 - **No published images or releases.** Build with [`plus/Dockerfile`](plus/Dockerfile), or with Gradle and Java 25 (`./gradlew build`). The images under `ghcr.io/svt` are upstream Encore, without any of the above.
 - **Sessions live in memory.** With several `encore-web` replicas behind a load balancer, turn on session affinity, or people get asked to sign in again on every other request.
 - **API clients use basic auth.** Tokens from your identity provider work for people in the browser, not for API calls.
