@@ -11,9 +11,6 @@ import org.springframework.aot.hint.annotation.RegisterReflectionForBinding
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import se.svt.oss.encore.config.AudioMixPreset
-import se.svt.oss.encore.config.EncodingProperties
-import se.svt.oss.encore.config.EncoreProperties
 import se.svt.oss.encore.config.RedisProperties
 import se.svt.oss.encore.model.CancelEvent
 import se.svt.oss.encore.model.EncoreJob
