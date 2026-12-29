@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-export const STATUSES = ['NEW', 'QUEUED', 'IN_PROGRESS', 'SUCCESSFUL', 'FAILED', 'CANCELLED'];
-
 export const STATUS_LABELS = {
   NEW: 'New',
   QUEUED: 'Queued',
@@ -13,11 +11,12 @@ export const STATUS_LABELS = {
   CANCELLED: 'Cancelled',
 };
 
+export const STATUSES = Object.keys(STATUS_LABELS);
+
 const FINISHED = new Set(['SUCCESSFUL', 'FAILED', 'CANCELLED']);
-const CANCELLABLE = new Set(['NEW', 'QUEUED', 'IN_PROGRESS']);
 
 export const isFinished = (status) => FINISHED.has(status);
-export const isCancellable = (status) => CANCELLABLE.has(status);
+export const isCancellable = (status) => STATUSES.includes(status) && !isFinished(status);
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });

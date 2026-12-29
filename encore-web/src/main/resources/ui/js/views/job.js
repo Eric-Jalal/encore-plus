@@ -8,7 +8,7 @@ import {
   describeMedia, fileName, formatBitrate, formatBytes, formatDateTime, formatElapsed, formatMediaDuration,
   formatNumber, isCancellable, isFinished, jobElapsed,
 } from '../format.js';
-import { progressBar, statusBadge } from './parts.js';
+import { card, dataTable, progressBar, statusBadge } from './parts.js';
 
 const REFRESH_MS = 2000;
 
@@ -17,13 +17,6 @@ function facts(rows) {
     h('dt', null, label),
     h('dd', null, value == null || value === '' ? '—' : value),
   ]));
-}
-
-function card(title, content, extra) {
-  return h('section', { class: 'card' },
-    h('div', { class: 'card-head' }, h('h2', null, title), extra),
-    content,
-  );
 }
 
 function copyButton(text, label, ctx) {
@@ -40,14 +33,8 @@ function keyValues(map) {
 }
 
 function inputsTable(inputs) {
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-    h('thead', null, h('tr', null,
-      h('th', { scope: 'col' }, 'Type'),
-      h('th', { scope: 'col' }, 'URI'),
-      h('th', { scope: 'col', class: 'hide-sm' }, 'Labels'),
-      h('th', { scope: 'col', class: 'hide-sm' }, 'Analyzed'),
-    )),
-    h('tbody', null, inputs.map((input) => h('tr', null,
+  return h('div', { class: 'table-wrap' }, dataTable([['Type'], ['URI'], ['Labels', 'hide-sm'], ['Analyzed', 'hide-sm']],
+    inputs.map((input) => h('tr', null,
       h('td', { class: 'nowrap' }, input.type),
       h('td', null,
         h('div', { class: 'mono break' }, input.uri),
@@ -59,20 +46,14 @@ function inputsTable(inputs) {
       h('td', { class: 'hide-sm' }, input.analyzed
         ? [describeMedia(input.analyzed), input.analyzed.duration != null ? ` · ${formatMediaDuration(input.analyzed.duration)}` : '']
         : h('span', { class: 'hint' }, 'Not yet')),
-    ))),
+    )),
   ));
 }
 
 function outputsTable(outputs) {
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-    h('thead', null, h('tr', null,
-      h('th', { scope: 'col' }, 'File'),
-      h('th', { scope: 'col' }, 'Streams'),
-      h('th', { scope: 'col', class: 'num' }, 'Duration'),
-      h('th', { scope: 'col', class: 'num hide-sm' }, 'Bitrate'),
-      h('th', { scope: 'col', class: 'num' }, 'Size'),
-    )),
-    h('tbody', null, outputs.map((file) => h('tr', null,
+  return h('div', { class: 'table-wrap' }, dataTable(
+    [['File'], ['Streams'], ['Duration', 'num'], ['Bitrate', 'num hide-sm'], ['Size', 'num']],
+    outputs.map((file) => h('tr', null,
       h('td', null,
         h('div', { class: 'cell-main' }, fileName(file.file)),
         h('div', { class: 'cell-sub mono' }, file.file),
@@ -81,7 +62,7 @@ function outputsTable(outputs) {
       h('td', { class: 'num nowrap' }, file.duration != null ? formatMediaDuration(file.duration) : '—'),
       h('td', { class: 'num nowrap hide-sm' }, formatBitrate(file.overallBitrate) ?? '—'),
       h('td', { class: 'num nowrap' }, formatBytes(file.fileSize)),
-    ))),
+    )),
   ));
 }
 
@@ -94,15 +75,9 @@ function metricsTable(metrics) {
       h('td', { class: 'num hide-sm' }, formatNumber(pooled?.harmonic_mean)),
       h('td', { class: 'num' }, `${formatNumber(pooled?.min)} – ${formatNumber(pooled?.max)}`),
     )));
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-    h('thead', null, h('tr', null,
-      h('th', { scope: 'col' }, 'Output'),
-      h('th', { scope: 'col' }, 'Metric'),
-      h('th', { scope: 'col', class: 'num' }, 'Mean'),
-      h('th', { scope: 'col', class: 'num hide-sm' }, 'Harmonic mean'),
-      h('th', { scope: 'col', class: 'num' }, 'Min – max'),
-    )),
-    h('tbody', null, rows),
+  return h('div', { class: 'table-wrap' }, dataTable(
+    [['Output'], ['Metric'], ['Mean', 'num'], ['Harmonic mean', 'num hide-sm'], ['Min – max', 'num']],
+    rows,
   ));
 }
 
@@ -184,7 +159,8 @@ export function renderJob(view, ctx, id) {
       ontoggle: () => { jsonOpen = json.open; },
     },
     h('summary', { dataset: { key: 'json' } }, 'Job as JSON'),
-    h('pre', { class: 'json' }, JSON.stringify(stripLinks(job), null, 2)),
+    // JSON.stringify leaves out undefined properties, so this drops the HAL links.
+    h('pre', { class: 'json' }, JSON.stringify({ ...job, _links: undefined }, null, 2)),
     );
 
     const messageNotice = job.message
@@ -257,9 +233,4 @@ export function renderJob(view, ctx, id) {
     controller?.abort();
     clearTimeout(timer);
   };
-}
-
-function stripLinks(job) {
-  const { _links: _ignored, ...rest } = job;
-  return rest;
 }

@@ -5,6 +5,7 @@
 import { api } from '../api.js';
 import { h, replace } from '../dom.js';
 import { formatTime } from '../format.js';
+import { card } from './parts.js';
 
 const LABELS = { OK: 'OK', WARN: 'Warning', FAIL: 'Problem' };
 const NOTICE = { OK: 'notice', WARN: 'notice warn', FAIL: 'notice danger' };
@@ -36,12 +37,9 @@ function groups(report) {
     if (!byGroup.has(check.group)) byGroup.set(check.group, []);
     byGroup.get(check.group).push(check);
   }
-  return [...byGroup].map(([group, checks]) => h('section', { class: 'card', 'aria-label': group },
-    h('div', { class: 'card-head' }, h('h2', null, group)),
-    h('div', { class: 'card-body flush' },
-      h('div', { class: 'table-wrap' }, h('table', { class: 'data checks' }, h('tbody', null, checks.map(checkRow)))),
-    ),
-  ));
+  return [...byGroup].map(([group, checks]) => card(group, h('div', { class: 'card-body flush' },
+    h('div', { class: 'table-wrap' }, h('table', { class: 'data checks' }, h('tbody', null, checks.map(checkRow)))),
+  )));
 }
 
 export function renderHealth(view, ctx) {

@@ -85,17 +85,15 @@ export function renderNewJob(view, ctx, query) {
       h('h1', { tabindex: '-1' }, 'Creating jobs needs the admin role'),
       h('p', null, 'Your account can follow jobs but not create them.'),
       h('a', { href: '#/jobs' }, 'Back to the job list')));
-    return undefined;
+    return;
   }
 
   const fromId = query.get('from');
-  let draft = emptyDraft();
   const kept = fromId ? null : draftAfterSignIn;
   draftAfterSignIn = null;
-  if (kept) draft = kept;
+  let draft = kept ?? emptyDraft();
   let mode = 'form';
   let descriptions = {};
-  let source = null;
   const fields = {};
   const mapText = {};
 
@@ -139,6 +137,12 @@ export function renderNewJob(view, ctx, query) {
     profiles,
   );
 
+  function showNotice(title, content, kind = 'danger') {
+    formError.className = `notice ${kind}`;
+    formError.replaceChildren(h('div', null, h('strong', null, title), content));
+    formError.hidden = false;
+  }
+
   function setValue(key, value) {
     if (value === undefined) delete draft[key];
     else draft[key] = value;
@@ -174,7 +178,7 @@ export function renderNewJob(view, ctx, query) {
   }
 
   function inputsEditor() {
-    const list = h('div', { class: 'stack tight' });
+    const list = h('div', { class: 'stack' });
     const draw = () => {
       replace(list, draft.inputs.map((input, index) => {
         const type = h('select', {
@@ -278,9 +282,7 @@ export function renderNewJob(view, ctx, query) {
     const keys = Object.keys(errors);
     if (!keys.length) return true;
     if (mode === 'json' || keys.some((key) => !fields[key])) {
-      formError.replaceChildren(h('div', null, h('strong', null, 'Check the request'),
-        h('ul', { class: 'error-list' }, keys.map((key) => h('li', null, `${key}: ${errors[key]}`)))));
-      formError.hidden = false;
+      showNotice('Check the request', h('ul', { class: 'error-list' }, keys.map((key) => h('li', null, `${key}: ${errors[key]}`))));
     }
     const firstField = keys.map((key) => fields[key]).find(Boolean);
     if (mode === 'form' && firstField) {
@@ -318,7 +320,6 @@ export function renderNewJob(view, ctx, query) {
       if (!parsed) return;
       draft = parsed;
       buildForm();
-      applyDescriptions();
     }
     mode = next;
     formArea.hidden = mode !== 'form';
@@ -330,7 +331,6 @@ export function renderNewJob(view, ctx, query) {
   async function onSubmit(event) {
     event.preventDefault();
     formError.hidden = true;
-    formError.className = 'notice danger';
     let body;
     if (mode === 'json') {
       body = parseJson();
@@ -349,25 +349,21 @@ export function renderNewJob(view, ctx, query) {
       ctx.navigate(`#/jobs/${created.id}`);
     } catch (error) {
       if (error.status === 401 || error.status === 403) draftAfterSignIn = structuredClone(body);
-      formError.replaceChildren(h('div', null, h('strong', null, 'Encore did not accept the job'), error.message));
-      formError.hidden = false;
+      showNotice('Encore did not accept the job', error.message);
       formError.scrollIntoView({ block: 'nearest' });
       submit.disabled = false;
       submit.textContent = 'Create job';
     }
   }
 
-  function applyDescriptions() {
+  // Help text comes from the api's own OpenAPI document, so it stays in step with the api.
+  // The form waits a moment for it, so the fields do not jump when it arrives; fields built
+  // later take it from `descriptions`, fields already built get it here.
+  const hints = loadDescriptions().then((found) => {
+    descriptions = found;
     for (const [key, wrap] of Object.entries(fields)) {
       if (descriptions[key]) wrap.setHint(descriptions[key]);
     }
-  }
-
-  // Help text comes from the api's own OpenAPI document, so it stays in step with the api.
-  // The form waits a moment for it, so the fields do not jump when it arrives.
-  const hints = loadDescriptions().then((found) => {
-    descriptions = found;
-    applyDescriptions();
   });
 
   // Suggest the profiles recent jobs used; the api has no list of profiles.
@@ -381,32 +377,21 @@ export function renderNewJob(view, ctx, query) {
 
   if (fromId) {
     Promise.all([api.job(fromId), firstDraw]).then(([job]) => {
-      source = job;
       draft = requestOf(job);
-      sub.textContent = `A copy of ${source.baseName}. Change what you need, then create the job.`;
+      sub.textContent = `A copy of ${job.baseName}. Change what you need, then create the job.`;
       if (mode === 'json') jsonText.value = JSON.stringify(draft, null, 2);
-      else {
-        buildForm();
-        applyDescriptions();
-      }
+      else buildForm();
     }).catch((error) => {
       buildForm();
-      applyDescriptions();
-      formError.replaceChildren(h('div', null, h('strong', null, 'The job to copy could not be loaded'), error.message));
-      formError.hidden = false;
+      showNotice('The job to copy could not be loaded', error.message);
     });
   } else {
     firstDraw.then(() => {
       buildForm();
-      applyDescriptions();
       if (kept) {
-        formError.className = 'notice warn';
-        formError.replaceChildren(h('div', null, h('strong', null, 'Your session had ended'),
-          'The job was not created. Your entries are back: check them and create the job again.'));
-        formError.hidden = false;
+        showNotice('Your session had ended',
+          'The job was not created. Your entries are back: check them and create the job again.', 'warn');
       }
     });
   }
-
-  return undefined;
 }

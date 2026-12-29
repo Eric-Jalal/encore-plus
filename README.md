@@ -68,7 +68,7 @@ Open your Encore and you get this instead of an error page. Follow jobs as they 
   </tr>
 </table>
 
-It's plain HTML, CSS and JavaScript modules served by `encore-web` itself, about 2,250 lines. No npm, no framework, no build step, no third-party code. There is nothing to upgrade and nothing for Dependabot to nag you about, and it ships inside the same jar and image as the rest of Encore. The help text in the form is read from the API's own OpenAPI document, so it keeps up with the API without anyone touching the UI.
+It's plain HTML, CSS and JavaScript modules served by `encore-web` itself, about 2,200 lines. No npm, no framework, no build step, no third-party code. There is nothing to upgrade and nothing for Dependabot to nag you about, and it ships inside the same jar and image as the rest of Encore. The help text in the form is read from the API's own OpenAPI document, so it keeps up with the API without anyone touching the UI.
 
 It is careful in the boring ways too: a strict Content-Security-Policy, CSRF protection for browser sessions, light and dark themes, keyboard focus that survives the live refresh, and it still works behind a proxy that serves Encore under a path prefix.
 
