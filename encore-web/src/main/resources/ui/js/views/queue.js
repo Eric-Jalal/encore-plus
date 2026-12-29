@@ -5,6 +5,7 @@
 import { api } from '../api.js';
 import { h, replace } from '../dom.js';
 import { formatTime } from '../format.js';
+import { card, dataTable } from './parts.js';
 
 const REFRESH_MS = 5000;
 
@@ -36,10 +37,7 @@ export function renderQueue(view, ctx) {
       ),
     ),
     stats,
-    h('section', { class: 'card', 'aria-label': 'Queued items' },
-      h('div', { class: 'card-head' }, h('h2', null, 'Waiting'), h('div', { class: 'hint' }, updated)),
-      h('div', { class: 'card-body flush' }, body),
-    ),
+    card('Waiting', h('div', { class: 'card-body flush' }, body), updated),
   );
 
   async function load() {
@@ -56,21 +54,14 @@ export function renderQueue(view, ctx) {
       if (!items?.length) {
         replace(body, h('div', { class: 'empty' }, 'Nothing is waiting. New jobs start as soon as they are queued.'));
       } else {
-        replace(body, h('table', { class: 'data' },
-          h('thead', null, h('tr', null,
-            h('th', { scope: 'col', class: 'num' }, '#'),
-            h('th', { scope: 'col' }, 'Job'),
-            h('th', { scope: 'col' }, 'Segment'),
-            h('th', { scope: 'col', class: 'num' }, 'Priority'),
-            h('th', { scope: 'col' }, 'Queued at (server time)'),
-          )),
-          h('tbody', null, items.map((item, index) => h('tr', null,
+        replace(body, dataTable([['#', 'num'], ['Job'], ['Segment'], ['Priority', 'num'], ['Queued at (server time)']],
+          items.map((item, index) => h('tr', null,
             h('td', { class: 'num' }, index + 1),
             h('td', null, h('a', { class: 'mono', href: `#/jobs/${item.id}` }, item.id)),
             h('td', null, item.segment ?? '—'),
             h('td', { class: 'num' }, item.priority),
             h('td', { class: 'nowrap mono' }, serverTime(item.created)),
-          ))),
+          )),
         ));
       }
       updated.textContent = `Updated ${formatTime(new Date())}`;

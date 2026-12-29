@@ -5,6 +5,22 @@
 import { h } from '../dom.js';
 import { STATUS_LABELS } from '../format.js';
 
+// A card with a heading, which also names it for screen readers.
+export function card(title, content, extra) {
+  return h('section', { class: 'card', 'aria-label': title },
+    h('div', { class: 'card-head' }, h('h2', null, title), extra),
+    content,
+  );
+}
+
+// Each column is [heading] or [heading, class]; the class goes on the heading, the rows set their own.
+export function dataTable(columns, rows) {
+  return h('table', { class: 'data' },
+    h('thead', null, h('tr', null, columns.map(([label, className]) => h('th', { scope: 'col', class: className }, label)))),
+    h('tbody', null, rows),
+  );
+}
+
 export function statusBadge(status) {
   return h('span', { class: 'badge', dataset: { status } }, STATUS_LABELS[status] ?? status);
 }

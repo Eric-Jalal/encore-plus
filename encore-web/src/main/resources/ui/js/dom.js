@@ -42,15 +42,11 @@ export function option(value, label, selected) {
 }
 
 let uniqueId = 0;
-function nextId(prefix) {
-  uniqueId += 1;
-  return `${prefix}-${uniqueId}`;
-}
 
 // A labelled form field with an optional hint and an error slot that screen readers announce.
 export function field({ label, control, hint, required, wide }) {
-  const id = control.id || nextId('f');
-  control.id = id;
+  control.id ||= `f-${++uniqueId}`;
+  const { id } = control;
   const error = h('div', { class: 'error', id: `${id}-error`, hidden: true });
   // An empty hint keeps its slot, so a description can arrive later, for example from the api's OpenAPI document.
   const hintEl = hint != null ? h('div', { class: 'hint', id: `${id}-hint`, hidden: !hint }, hint) : null;

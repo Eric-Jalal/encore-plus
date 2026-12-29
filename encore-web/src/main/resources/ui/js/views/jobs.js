@@ -7,7 +7,7 @@ import { h, option, replace } from '../dom.js';
 import {
   formatDateTime, formatElapsed, formatRelative, formatTime, isFinished, jobElapsed, STATUS_LABELS, STATUSES,
 } from '../format.js';
-import { progressBar, statusBadge } from './parts.js';
+import { dataTable, progressBar, statusBadge } from './parts.js';
 
 const SEARCH_FIELDS = {
   externalId: 'External id',
@@ -22,7 +22,9 @@ const SORTS = {
   'priority,asc': 'Lowest priority',
 };
 
+const DEFAULT_SORT = 'createdDate,desc';
 const PAGE_SIZES = [10, 20, 50, 100];
+const DEFAULT_SIZE = 20;
 const REFRESH_MS = 5000;
 
 function readState(query) {
@@ -32,9 +34,9 @@ function readState(query) {
     status: STATUSES.includes(query.get('status')) ? query.get('status') : '',
     field: field in SEARCH_FIELDS ? field : 'externalId',
     q: query.get('q') ?? '',
-    sort: query.get('sort') in SORTS ? query.get('sort') : 'createdDate,desc',
+    sort: query.get('sort') in SORTS ? query.get('sort') : DEFAULT_SORT,
     page: Math.max(0, Number(query.get('page')) || 0),
-    size: PAGE_SIZES.includes(size) ? size : 20,
+    size: PAGE_SIZES.includes(size) ? size : DEFAULT_SIZE,
   };
 }
 
@@ -45,9 +47,9 @@ function writeState(state) {
     query.set('field', state.field);
     query.set('q', state.q);
   }
-  if (state.sort !== 'createdDate,desc') query.set('sort', state.sort);
+  if (state.sort !== DEFAULT_SORT) query.set('sort', state.sort);
   if (state.page) query.set('page', state.page);
-  if (state.size !== 20) query.set('size', state.size);
+  if (state.size !== DEFAULT_SIZE) query.set('size', state.size);
   const text = query.toString();
   // Keeps the address shareable without re-rendering the page.
   history.replaceState(null, '', `#/jobs${text ? `?${text}` : ''}`);
@@ -200,18 +202,10 @@ export function renderJobs(view, ctx, query) {
       ));
     } else {
       const now = Date.now();
-      replace(body, h('table', { class: 'data' },
-        h('thead', null, h('tr', null,
-          h('th', { scope: 'col' }, 'Status'),
-          h('th', { scope: 'col', class: 'col-job' }, 'Job'),
-          h('th', { scope: 'col', class: 'hide-sm' }, 'Profile'),
-          h('th', { scope: 'col', class: 'num hide-md' }, 'Priority'),
-          h('th', { scope: 'col' }, 'Progress'),
-          h('th', { scope: 'col', class: 'hide-sm' }, 'Created'),
-          h('th', { scope: 'col', class: 'num hide-md' }, 'Run time'),
-        )),
-        h('tbody', null, jobs.map((job) => jobRow(job, now))),
-      ));
+      replace(body, dataTable([
+        ['Status'], ['Job', 'col-job'], ['Profile', 'hide-sm'], ['Priority', 'num hide-md'],
+        ['Progress'], ['Created', 'hide-sm'], ['Run time', 'num hide-md'],
+      ], jobs.map((job) => jobRow(job, now))));
       if (focusKey) body.querySelector(`[data-key="${focusKey}"]`)?.focus({ preventScroll: true });
     }
     renderPager(page, jobs.length);

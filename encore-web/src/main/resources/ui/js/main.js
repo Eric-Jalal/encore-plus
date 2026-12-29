@@ -22,11 +22,11 @@ const state = {
 };
 
 const ROUTES = [
-  { pattern: /^\/jobs\/?$/, nav: 'jobs', render: (view, ctx, _match, query) => renderJobs(view, ctx, query) },
-  { pattern: /^\/jobs\/([0-9a-fA-F-]{36})$/, nav: 'jobs', render: (view, ctx, match) => renderJob(view, ctx, match[1]) },
-  { pattern: /^\/new$/, nav: 'new', render: (view, ctx, _match, query) => renderNewJob(view, ctx, query) },
-  { pattern: /^\/queue$/, nav: 'queue', render: (view, ctx) => renderQueue(view, ctx) },
-  { pattern: /^\/health$/, nav: 'health', render: (view, ctx) => renderHealth(view, ctx) },
+  { pattern: /^\/jobs\/?$/, nav: 'jobs', render: renderJobs },
+  { pattern: /^\/jobs\/([0-9a-fA-F-]{36})$/, nav: 'jobs', render: (view, ctx, _query, match) => renderJob(view, ctx, match[1]) },
+  { pattern: /^\/new$/, nav: 'new', render: renderNewJob },
+  { pattern: /^\/queue$/, nav: 'queue', render: renderQueue },
+  { pattern: /^\/health$/, nav: 'health', render: renderHealth },
 ];
 
 function canWrite() {
@@ -79,7 +79,7 @@ function route() {
     replace(state.view, notFound());
     return;
   }
-  const cleanup = found.render(state.view, context(), path.match(found.pattern), query);
+  const cleanup = found.render(state.view, context(), query, path.match(found.pattern));
   state.cleanup = typeof cleanup === 'function' ? cleanup : null;
   // Move focus to the new page's heading, so keyboard and screen reader users start there.
   state.view.querySelector('h1')?.focus({ preventScroll: true });
